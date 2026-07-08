@@ -1,0 +1,774 @@
+@{
+    ViewData["Title"] = "Admin Panel & Portfolio";
+    var users = ViewBag.UsersList as List<ExpenseTracker.Models.User> ?? new List<ExpenseTracker.Models.User>();
+    var totalExpensesAmount = (decimal)ViewBag.TotalExpensesAmount;
+}
+
+<div class="admin-panel-theme animate-fade-in pb-5">
+    
+    <!-- Header Hero Banner -->
+    <div class="profile-hero mb-5 p-4 rounded-3xl relative overflow-hidden">
+        <div class="absolute inset-0 grid-overlay"></div>
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <div class="row align-items-center relative z-10 g-4">
+            <div class="col-md-auto text-center text-md-start">
+                <div class="avatar-container mx-auto">
+                    <img src="~/images/avatar.jpg" alt="Kishore Kumar" class="avatar-image" />
+                    <span class="pulse-indicator"></span>
+                </div>
+            </div>
+            <div class="col text-center text-md-start">
+                <div class="d-inline-flex align-items-center gap-2 tag-badge px-3 py-1 rounded-full mb-3">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                    <span class="text-secondary small">Available for full-time roles starting July 2026</span>
+                </div>
+                <h1 class="display-5 font-bold mb-2 tracking-tight text-white font-syne">Kishore Kumar</h1>
+                <p class="lead text-muted mb-3 font-mono text-cyan-400">&gt; Full Stack Developer & AI/ML Engineer</p>
+                
+                <div class="flex-wrap d-flex justify-content-center justify-content-md-start gap-2 mb-4">
+                    <span class="tech-pill">React / Next.js</span>
+                    <span class="tech-pill">ASP.NET Core</span>
+                    <span class="tech-pill">Python / ML</span>
+                    <span class="tech-pill">TypeScript</span>
+                    <span class="tech-pill">SQLite / Supabase</span>
+                </div>
+                
+                <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-3">
+                    <a href="~/Kishore_K_CV.pdf" download class="btn btn-primary-neon flex-fill-mobile">
+                        <i class="fa-solid fa-download me-2"></i>Download Resume
+                    </a>
+                    <a href="https://github.com/KishoreKumar0407" target="_blank" class="btn btn-outline-neon flex-fill-mobile">
+                        <i class="fa-brands fa-github me-2"></i>GitHub
+                    </a>
+                    <a href="https://linkedin.com/in/kishore-k" target="_blank" class="btn btn-outline-neon flex-fill-mobile">
+                        <i class="fa-brands fa-linkedin-in me-2"></i>LinkedIn
+                    </a>
+                    <a href="mailto:kishorekumar04072004@gmail.com" class="btn btn-outline-neon flex-fill-mobile">
+                        <i class="fa-solid fa-envelope me-2"></i>Email
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid: DB Metrics & User management -->
+    <div class="row g-4 mb-5">
+        <!-- DB Stats -->
+        <div class="col-lg-6">
+            <div class="glass-card h-100">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <h5 class="card-title-neon mb-0"><i class="fa-solid fa-server me-2 text-cyan-400"></i>System Statistics</h5>
+                    <span class="badge bg-purple-600/30 text-purple-300 border border-purple-500/20 px-2.5 py-1">Spendly DB</span>
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="stat-inner-card">
+                            <p class="stat-inner-label">Total Users</p>
+                            <h3 class="stat-inner-value text-white">@ViewBag.TotalUsers</h3>
+                            <div class="progress mt-2" style="height: 4px;">
+                                <div class="progress-bar bg-cyan-400" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="stat-inner-card">
+                            <p class="stat-inner-label">Transactions Logged</p>
+                            <h3 class="stat-inner-value text-white">@ViewBag.TotalExpensesCount</h3>
+                            <div class="progress mt-2" style="height: 4px;">
+                                <div class="progress-bar bg-purple-500" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="stat-inner-card">
+                            <p class="stat-inner-label">Total Transacted Volume</p>
+                            <h3 class="stat-inner-value text-emerald-400">₹@totalExpensesAmount.ToString("N2")</h3>
+                            <span class="text-muted small">Aggregated SQLite lifetime amount</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registered User Accounts -->
+        <div class="col-lg-6">
+            <div class="glass-card h-100">
+                <h5 class="card-title-neon mb-4"><i class="fa-solid fa-users me-2 text-purple-400"></i>Registered System Accounts</h5>
+                <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                    <table class="table table-dark-custom">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Plan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in users)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-white">@user.Name</div>
+                                    </td>
+                                    <td>
+                                        <code class="text-cyan-300">@user.Email</code>
+                                    </td>
+                                    <td>
+                                        @if (user.Email == "admin@spendly.com")
+                                        {
+                                            <span class="badge bg-purple-600/30 text-purple-300 border border-purple-500/20 px-2 py-0.5">Admin</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-blue-600/30 text-blue-300 border border-blue-500/20 px-2 py-0.5">Standard</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Section -->
+    <div class="mb-5">
+        <div class="text-center mb-4">
+            <h2 class="font-syne text-white mb-2">Featured Projects</h2>
+            <p class="text-muted">Production-ready applications — designed, deployed, and battle-tested.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- OptiScan -->
+            <div class="col-md-6 col-lg-4">
+                <div class="project-glass-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="project-banner bg-gradient-optiscan">
+                            <span class="project-icon">👁</span>
+                            <span class="project-stat-badge">&lt;800ms latency</span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="project-title text-white font-syne mb-2">OptiScan — AI Eye Health</h4>
+                            <p class="project-description text-muted mb-3">Real-time eye screening pipeline using MediaPipe Face Mesh + Google Gemini API. Achieved low latency on mobile devices without specialized hardware.</p>
+                            <div class="flex-wrap d-flex gap-1.5 mb-3">
+                                <span class="project-badge">Gemini API</span>
+                                <span class="project-badge">MediaPipe</span>
+                                <span class="project-badge">React</span>
+                                <span class="project-badge">Python</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 pt-0 d-flex gap-2">
+                        <a href="https://github.com/KishoreKumar0407/OptiScan-AI" target="_blank" class="btn btn-sm btn-outline-neon flex-fill">
+                            <i class="fa-brands fa-github me-1"></i>GitHub
+                        </a>
+                        <a href="https://optiscan-ai.vercel.app" target="_blank" class="btn btn-sm btn-primary-neon flex-fill text-center">
+                            <i class="fa-solid fa-up-right-from-square me-1"></i>Live
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Creative-Box -->
+            <div class="col-md-6 col-lg-4">
+                <div class="project-glass-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="project-banner bg-gradient-creative">
+                            <span class="project-icon">🛍</span>
+                            <span class="project-stat-badge">50+ products</span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="project-title text-white font-syne mb-2">Creative-Box — E-Commerce</h4>
+                            <p class="project-description text-muted mb-3">Full-stack e-commerce with JWT auth, real-time inventory, and Gemini-powered assistant for stock management queries.</p>
+                            <div class="flex-wrap d-flex gap-1.5 mb-3">
+                                <span class="project-badge">Next.js 15</span>
+                                <span class="project-badge">Supabase</span>
+                                <span class="project-badge">Gemini API</span>
+                                <span class="project-badge">Tailwind</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 pt-0 d-flex gap-2">
+                        <a href="https://github.com/KishoreKumar0407/creative-box" target="_blank" class="btn btn-sm btn-outline-neon flex-fill">
+                            <i class="fa-brands fa-github me-1"></i>GitHub
+                        </a>
+                        <button class="btn btn-sm btn-disabled flex-fill" disabled>
+                            <i class="fa-solid fa-lock me-1"></i>Coming Soon
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Heart Disease Predictor -->
+            <div class="col-md-6 col-lg-4">
+                <div class="project-glass-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="project-banner bg-gradient-heart">
+                            <span class="project-icon">❤️</span>
+                            <span class="project-stat-badge">92% accuracy</span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="project-title text-white font-syne mb-2">Heart Disease Predictor</h4>
+                            <p class="project-description text-muted mb-3">Machine learning system benchmarking classifiers on UCI Heart Disease dataset. Applied SMOTE for balanced classification recall.</p>
+                            <div class="flex-wrap d-flex gap-1.5 mb-3">
+                                <span class="project-badge">Python</span>
+                                <span class="project-badge">Scikit-learn</span>
+                                <span class="project-badge">Pandas</span>
+                                <span class="project-badge">SMOTE</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 pt-0 d-flex gap-2">
+                        <a href="https://github.com/KishoreKumar0407/heart-disease" target="_blank" class="btn btn-sm btn-outline-neon flex-fill">
+                            <i class="fa-brands fa-github me-1"></i>GitHub
+                        </a>
+                        <button class="btn btn-sm btn-disabled flex-fill" disabled>
+                            <i class="fa-solid fa-lock me-1"></i>ML Model
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spendly (This project) -->
+            <div class="col-md-6 col-lg-4">
+                <div class="project-glass-card active-project h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="project-banner bg-gradient-spendly">
+                            <span class="project-icon">💰</span>
+                            <span class="project-stat-badge">Active Project</span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="project-title text-white font-syne mb-2">Spendly — Expense Tracker</h4>
+                            <p class="project-description text-muted mb-3">Smart personal finance app featuring category analytics, monthly spend trend visualizations, budget alerts, and AI insights.</p>
+                            <div class="flex-wrap d-flex gap-1.5 mb-3">
+                                <span class="project-badge bg-primary/20 text-primary-light">ASP.NET Core</span>
+                                <span class="project-badge">EF Core</span>
+                                <span class="project-badge">SQLite</span>
+                                <span class="project-badge">Chart.js</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 pt-0 d-flex gap-2">
+                        <a href="https://github.com/KishoreKumar0407" target="_blank" class="btn btn-sm btn-outline-neon flex-fill">
+                            <i class="fa-brands fa-github me-1"></i>GitHub
+                        </a>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-primary-neon flex-fill text-center">
+                            <i class="fa-solid fa-circle-play me-1"></i>Open App
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pronunciation Detector -->
+            <div class="col-md-6 col-lg-4">
+                <div class="project-glass-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="project-banner bg-gradient-pronounce">
+                            <span class="project-icon">🎤</span>
+                            <span class="project-stat-badge">Speech Recog</span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="project-title text-white font-syne mb-2">Pronunciation Mistake Detector</h4>
+                            <p class="project-description text-muted mb-3">Automatic detection of pronunciation errors using speech recognition models. Provides instant phonemic feedback to learners.</p>
+                            <div class="flex-wrap d-flex gap-1.5 mb-3">
+                                <span class="project-badge">Python</span>
+                                <span class="project-badge">NLP</span>
+                                <span class="project-badge">SpeechRecognition</span>
+                                <span class="project-badge">React</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 pt-0 d-flex gap-2">
+                        <a href="https://github.com/KishoreKumar0407" target="_blank" class="btn btn-sm btn-outline-neon flex-fill">
+                            <i class="fa-brands fa-github me-1"></i>GitHub
+                        </a>
+                        <button class="btn btn-sm btn-disabled flex-fill" disabled>
+                            <i class="fa-solid fa-lock me-1"></i>Coming Soon
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Code Explainer -->
+            <div class="col-md-6 col-lg-4">
+                <div class="project-glass-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="project-banner bg-gradient-explainer">
+                            <span class="project-icon">💻</span>
+                            <span class="project-stat-badge">Claude AI</span>
+                        </div>
+                        <div class="p-4">
+                            <h4 class="project-title text-white font-syne mb-2">AI-Powered Code Explainer</h4>
+                            <p class="project-description text-muted mb-3">Paste any code snippet to receive step-by-step documentation, complexity analysis, and optimization tips powered by Claude.</p>
+                            <div class="flex-wrap d-flex gap-1.5 mb-3">
+                                <span class="project-badge">Next.js</span>
+                                <span class="project-badge">TypeScript</span>
+                                <span class="project-badge">Anthropic API</span>
+                                <span class="project-badge">Tailwind</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 pt-0 d-flex gap-2">
+                        <a href="https://github.com/KishoreKumar0407" target="_blank" class="btn btn-sm btn-outline-neon flex-fill">
+                            <i class="fa-brands fa-github me-1"></i>GitHub
+                        </a>
+                        <button class="btn btn-sm btn-disabled flex-fill" disabled>
+                            <i class="fa-solid fa-lock me-1"></i>Coming Soon
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificates Gallery -->
+    <div>
+        <div class="text-center mb-4">
+            <h2 class="font-syne text-white mb-2">Certifications & Achievements</h2>
+            <p class="text-muted">Professional credentials, courses, and technical milestones achieved.</p>
+        </div>
+
+        <div class="row g-3 justify-content-center">
+            @for (int i = 1; i <= 5; i++)
+            {
+                var imageSrc = $"/images/Kishore_certificate{i}.png";
+                <div class="col-6 col-sm-4 col-md-2.4 col-lg">
+                    <div class="certificate-card" onclick="openLightbox('@imageSrc', 'Certificate @i')">
+                        <div class="certificate-wrapper">
+                            <img src="@imageSrc" alt="Kishore Certificate @i" class="certificate-img" />
+                            <div class="certificate-overlay">
+                                <i class="fa-solid fa-magnifying-glass-plus text-white fa-lg"></i>
+                            </div>
+                        </div>
+                        <div class="p-2 text-center">
+                            <span class="text-secondary small font-mono">Certificate @i</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Image Lightbox Modal -->
+<div id="customLightbox" class="lightbox-modal" onclick="closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <img class="lightbox-content" id="lightboxImage" alt="Certificate Image">
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+</div>
+
+<script>
+    function openLightbox(src, caption) {
+        var lightbox = document.getElementById("customLightbox");
+        var img = document.getElementById("lightboxImage");
+        var cap = document.getElementById("lightboxCaption");
+        
+        lightbox.style.display = "flex";
+        img.src = src;
+        cap.innerHTML = caption;
+    }
+    
+    function closeLightbox() {
+        document.getElementById("customLightbox").style.display = "none";
+    }
+    
+    // Escape key closes lightbox
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeLightbox();
+        }
+    });
+</script>
+
+<!-- Embedded Styles Scoped to Admin Section -->
+<style>
+    /* Dark Theme wrapper */
+    .admin-panel-theme {
+        --dark-bg: #0b0f19;
+        --dark-card: #111827;
+        --dark-border: rgba(255, 255, 255, 0.08);
+        --neon-primary: #8b5cf6;
+        --neon-primary-glow: rgba(139, 92, 246, 0.3);
+        --neon-secondary: #06b6d4;
+        --neon-secondary-glow: rgba(6, 182, 212, 0.3);
+        
+        font-family: 'Inter', sans-serif;
+    }
+
+    .font-syne {
+        font-family: 'Syne', sans-serif;
+    }
+    
+    /* Hero Banner Styling */
+    .profile-hero {
+        background: #0f172a;
+        border: 1px solid var(--dark-border);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .grid-overlay {
+        background-size: 20px 20px;
+        background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                          linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    }
+    
+    .avatar-container {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        padding: 5px;
+        background: linear-gradient(135deg, var(--neon-primary), var(--neon-secondary));
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+    }
+    
+    .avatar-image {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #0f172a;
+    }
+    
+    .pulse-indicator {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        width: 14px;
+        height: 14px;
+        background: #4ade80;
+        border-radius: 50%;
+        border: 2px solid #0f172a;
+        animation: activePulse 2s infinite;
+    }
+    
+    @@keyframes activePulse {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+    
+    .tag-badge {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--dark-border);
+    }
+    
+    .tech-pill {
+        background: rgba(6, 182, 212, 0.08);
+        border: 1px solid rgba(6, 182, 212, 0.2);
+        color: #67e8f9;
+        font-family: monospace;
+        font-size: 0.78rem;
+        padding: 4px 10px;
+        border-radius: 6px;
+    }
+    
+    /* Neon buttons */
+    .btn-primary-neon {
+        background: var(--neon-primary);
+        border: 1px solid var(--neon-primary);
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 4px 14px var(--neon-primary-glow);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary-neon:hover {
+        background: #7c3aed;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+        color: white;
+    }
+    
+    .btn-outline-neon {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #cbd5e1;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-outline-neon:hover {
+        border-color: var(--neon-secondary);
+        box-shadow: 0 0 12px var(--neon-secondary-glow);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-disabled {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.05);
+        color: rgba(255,255,255,0.2) !important;
+        cursor: not-allowed;
+    }
+
+    /* Glass Cards */
+    .glass-card {
+        background: rgba(17, 24, 39, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--dark-border);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+    
+    .card-title-neon {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        color: white;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-inner-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: 12px;
+        padding: 16px;
+    }
+    
+    .stat-inner-label {
+        color: #94a3b8;
+        font-size: 0.78rem;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .stat-inner-value {
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin: 0;
+        font-family: 'Syne', sans-serif;
+    }
+    
+    /* Table customized */
+    .table-dark-custom {
+        margin: 0;
+    }
+    
+    .table-dark-custom thead th {
+        background: rgba(255, 255, 255, 0.03) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #94a3b8 !important;
+        font-weight: 600;
+        font-size: 0.72rem;
+        padding: 10px 14px;
+    }
+    
+    .table-dark-custom tbody td {
+        background: transparent !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
+        padding: 12px 14px;
+        color: #cbd5e1;
+        vertical-align: middle;
+        font-size: 0.82rem;
+    }
+    
+    /* Project Cards styling */
+    .project-glass-card {
+        background: rgba(17, 24, 39, 0.55);
+        border: 1px solid var(--dark-border);
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .project-glass-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(139, 92, 246, 0.3);
+        box-shadow: 0 10px 30px rgba(139, 92, 246, 0.08);
+    }
+    
+    .project-glass-card.active-project {
+        border-color: rgba(6, 182, 212, 0.25);
+    }
+    
+    .project-glass-card.active-project:hover {
+        border-color: rgba(6, 182, 212, 0.4);
+        box-shadow: 0 10px 30px rgba(6, 182, 212, 0.1);
+    }
+    
+    .project-banner {
+        position: relative;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .bg-gradient-optiscan { background: linear-gradient(135deg, #7c3aed, #06b6d4); }
+    .bg-gradient-creative { background: linear-gradient(135deg, #06b6d4, #10b981); }
+    .bg-gradient-heart { background: linear-gradient(135deg, #f43f5e, #f97316); }
+    .bg-gradient-spendly { background: linear-gradient(135deg, #10b981, #14b8a6); }
+    .bg-gradient-pronounce { background: linear-gradient(135deg, #6366f1, #a855f7); }
+    .bg-gradient-explainer { background: linear-gradient(135deg, #eab308, #f97316); }
+    
+    .project-icon {
+        font-size: 2.8rem;
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+    }
+    
+    .project-stat-badge {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        background: rgba(0,0,0,0.5);
+        color: white;
+        font-family: monospace;
+        font-size: 0.68rem;
+        padding: 2px 8px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .project-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: -0.2px;
+    }
+    
+    .project-description {
+        font-size: 0.8rem;
+        line-height: 1.5;
+        height: 54px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+    
+    .project-badge {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+        color: #94a3b8;
+        font-family: monospace;
+        font-size: 0.65rem;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+    
+    /* Certificates section */
+    .certificate-card {
+        background: rgba(17, 24, 39, 0.4);
+        border: 1px solid var(--dark-border);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .certificate-card:hover {
+        transform: scale(1.03);
+        border-color: rgba(6, 182, 212, 0.3);
+        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.08);
+    }
+    
+    .certificate-wrapper {
+        position: relative;
+        aspect-ratio: 4/3;
+        overflow: hidden;
+        background: #000;
+    }
+    
+    .certificate-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.85;
+        transition: all 0.3s ease;
+    }
+    
+    .certificate-card:hover .certificate-img {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+    
+    .certificate-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(139, 92, 246, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .certificate-card:hover .certificate-overlay {
+        opacity: 1;
+    }
+    
+    /* Lightbox Modal */
+    .lightbox-modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(11, 15, 25, 0.95);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+    
+    .lightbox-content {
+        max-width: 85%;
+        max-height: 80%;
+        border-radius: 8px;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        animation: zoomIn 0.3s ease;
+    }
+    
+    .lightbox-caption {
+        margin-top: 15px;
+        color: #cbd5e1;
+        font-weight: 600;
+        font-family: monospace;
+    }
+    
+    .lightbox-close {
+        position: absolute;
+        top: 20px;
+        right: 35px;
+        color: #94a3b8;
+        font-size: 40px;
+        font-weight: bold;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+    
+    .lightbox-close:hover {
+        color: white;
+        text-decoration: none;
+    }
+    
+    @@keyframes zoomIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    
+    /* Layout styling adjustment: If we are in the admin page, style standard body elements slightly darker to isolate dashboard view */
+    .admin-panel-theme {
+        background: var(--dark-bg);
+        border-radius: 24px;
+        padding: 24px;
+        border: 1px solid var(--dark-border);
+        box-shadow: inset 0 0 40px rgba(0,0,0,0.4);
+    }
+    
+    /* Mobile responsive fill */
+    @@media (max-width: 576px) {
+        .flex-fill-mobile {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>

@@ -1,0 +1,101 @@
+@model IEnumerable<ExpenseTracker.Models.Expense>
+@{
+    ViewData["Title"] = "Expenses";
+}
+
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-0">Expenses</h1>
+            <p class="text-muted">History and transaction management.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fa-solid fa-plus me-2"></i> New Transaction
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4" style="padding: 16px 20px;">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="nav-label p-0 mb-1">Search</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search title or notes...">
+            </div>
+            <div class="col-md-3">
+                <label class="nav-label p-0 mb-1">Category</label>
+                <select name="category" class="form-select">
+                    <option value="All">All Categories</option>
+                    @foreach (var cat in ViewBag.Categories)
+                    {
+                        @if (ViewBag.Category == cat)
+                        {
+                            <option value="@cat" selected>@cat</option>
+                        }
+                        else
+                        {
+                            <option value="@cat">@cat</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="nav-label p-0 mb-1">Month</label>
+                <input type="month" name="month" value="@ViewBag.Month" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Apply</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Transaction</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="amount-text">@item.Title</div>
+                                <div class="text-muted small">@item.Note</div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="cat-icon me-2 @ExpenseTracker.Models.Categories.GetClass(item.Category)">
+                                        <i class="fa-solid @ExpenseTracker.Models.Categories.GetIcon(item.Category)"></i>
+                                    </div>
+                                    <span class="small fw-600">@item.Category</span>
+                                </div>
+                            </td>
+                            <td class="text-secondary small">@item.Date.ToString("MMM dd, yyyy")</td>
+                            <td class="amount-text">₹@item.Amount.ToString("N2")</td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-ghost p-2" title="Edit">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;" onsubmit="return confirm('Delete this transaction?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger-soft p-2" title="Delete">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+@model ExpenseTracker.Models.Expense
+@{
+    ViewData["Title"] = "Edit Transaction";
+}
+
+<div class="animate-fade-in" style="max-width: 800px; margin: 0 auto;">
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-ghost py-1 px-2 border-0 small"><i class="fa-solid fa-arrow-left me-1"></i> Back to list</a>
+        <h1 class="mt-2">Edit Transaction</h1>
+    </div>
+
+    <div class="card">
+        <form asp-action="Edit">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="nav-label p-0 mb-1">Description</label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Note" class="nav-label p-0 mb-1">Notes (Optional)</label>
+                        <textarea asp-for="Note" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label asp-for="Amount" class="nav-label p-0 mb-1">Amount (₹)</label>
+                        <input asp-for="Amount" type="number" step="0.01" class="form-control fs-4 fw-bold" />
+                        <span asp-validation-for="Amount" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Date" class="nav-label p-0 mb-1">Date</label>
+                        <input asp-for="Date" type="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Date" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <label class="nav-label p-0 mb-2">Select Category</label>
+                <input type="hidden" asp-for="Category" id="CategoryInput" />
+                <div class="cat-picker">
+                    @foreach (var cat in ViewBag.Categories)
+                    {
+                        <div class="cat-item @(Model.Category == cat ? "selected" : "")" data-category="@cat" onclick="selectCategory('@cat')">
+                            <div class="cat-icon mx-auto mb-2 @ExpenseTracker.Models.Categories.GetClass(cat)">
+                                <i class="fa-solid @ExpenseTracker.Models.Categories.GetIcon(cat)"></i>
+                            </div>
+                            <div class="small fw-600">@cat</div>
+                        </div>
+                    }
+                </div>
+                <span asp-validation-for="Category" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-primary px-5 flex-grow-1">Update Transaction</button>
+                <a asp-action="Index" class="btn btn-ghost px-5">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,269 @@
+@{
+    ViewData["Title"] = "AI Insights";
+}
+
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-0">AI Insights</h1>
+            <p class="text-muted">Analyze your spending, get smart budgets, and ask questions to Spendly AI.</p>
+        </div>
+    </div>
+
+    <div class="chat-wrapper">
+        <div class="chat-header">
+            <div class="ai-avatar">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 fw-bold text-primary">Spendly AI Assistant</h6>
+                <small class="text-secondary" id="aiStatus"><i class="fa-solid fa-circle text-success fa-xs me-1"></i> Running Local LLM</small>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-bubble-wrapper assistant">
+                <div class="chat-bubble assistant">
+                    Hello! I am your Spendly AI Assistant. I have loaded your transactions and categorized totals as context.
+                    <br><br>
+                    How can I help you manage your finances today? You can ask me to analyze your expenses, suggest budgets, or find specific details.
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <div class="suggestion-chips">
+                <div class="suggestion-chip" onclick="sendSuggestion('Analyze this month\'s expenses.')">Analyze this month's expenses</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('Where am I spending the most money?')">Where am I spending the most?</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('Give me 3 tips to save money based on my data.')">Money saving tips</div>
+            </div>
+            
+            <div class="chat-input-group">
+                <input type="text" id="userInput" class="form-control" placeholder="Ask about your expenses... (e.g., How much did I spend on Food?)" onkeypress="handleKeyPress(event)" autocomplete="off" />
+                <button class="btn btn-primary d-flex align-items-center gap-2" id="sendBtn" onclick="sendMessage()">
+                    <span>Send</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let chatHistory = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            scrollToBottom();
+        });
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendSuggestion(text) {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        }
+
+        function scrollToBottom() {
+            const chatMessages = document.getElementById("chatMessages");
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function formatMarkdown(text) {
+            if (!text) return "";
+            
+            // Basic HTML escaping
+            let escaped = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+            
+            // Format tables
+            let lines = escaped.split('\n');
+            let inTable = false;
+            let tableHtml = "";
+            let processedLines = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                if (line.startsWith('|') && line.endsWith('|')) {
+                    let cells = line.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+                    if (!inTable) {
+                        inTable = true;
+                        tableHtml = "<div class='table-responsive mt-2 mb-2'><table class='table table-sm table-bordered'><thead><tr>";
+                        cells.forEach(c => tableHtml += `<th>${c}</th>`);
+                        tableHtml += "</tr></thead><tbody>";
+                    } else {
+                        if (line.includes('---')) {
+                            continue; // skip alignment lines
+                        }
+                        tableHtml += "<tr>";
+                        cells.forEach(c => tableHtml += `<td>${c}</td>`);
+                        tableHtml += "</tr>";
+                    }
+                } else {
+                    if (inTable) {
+                        inTable = false;
+                        tableHtml += "</tbody></table></div>";
+                        processedLines.push(tableHtml);
+                        tableHtml = "";
+                    }
+                    processedLines.push(line);
+                }
+            }
+            if (inTable) {
+                tableHtml += "</tbody></table></div>";
+                processedLines.push(tableHtml);
+            }
+
+            let html = processedLines.join('\n');
+
+            // Format bold text (**text**)
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+            // Format bullet lists (lines starting with - or *)
+            let listLines = html.split('\n');
+            let inList = false;
+            let listHtml = "";
+            let finalLines = [];
+
+            for (let i = 0; i < listLines.length; i++) {
+                let line = listLines[i].trim();
+                if (line.startsWith('- ') || line.startsWith('* ')) {
+                    let content = line.substring(2);
+                    if (!inList) {
+                        inList = true;
+                        listHtml = "<ul class='mb-2'>";
+                    }
+                    listHtml += `<li>${content}</li>`;
+                } else {
+                    if (inList) {
+                        inList = false;
+                        listHtml += "</ul>";
+                        finalLines.push(listHtml);
+                        listHtml = "";
+                    }
+                    finalLines.push(line);
+                }
+            }
+            if (inList) {
+                listHtml += "</ul>";
+                finalLines.push(listHtml);
+            }
+
+            // Join with line breaks, preserving elements
+            html = finalLines.join('<br>');
+
+            // Clean up multiple line breaks
+            html = html.replace(/(<br>\s*){3,}/g, '<br><br>');
+            
+            return html;
+        }
+
+        async function sendMessage() {
+            const inputField = document.getElementById('userInput');
+            const question = inputField.value.trim();
+            if (!question) return;
+
+            // Clear input field and disable UI
+            inputField.value = '';
+            inputField.disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+
+            const chatMessages = document.getElementById('chatMessages');
+
+            // Append User Bubble
+            const userWrapper = document.createElement('div');
+            userWrapper.className = 'chat-bubble-wrapper user animate-fade-in';
+            userWrapper.innerHTML = `<div class="chat-bubble user">${question.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>`;
+            chatMessages.appendChild(userWrapper);
+            scrollToBottom();
+
+            // Append Typing Indicator
+            const typingWrapper = document.createElement('div');
+            typingWrapper.id = 'typingIndicator';
+            typingWrapper.className = 'chat-bubble-wrapper assistant animate-fade-in';
+            typingWrapper.innerHTML = `
+                <div class="typing-indicator-bubble">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            `;
+            chatMessages.appendChild(typingWrapper);
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/AI/Ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        history: chatHistory
+                    })
+                });
+
+                // Remove Typing Indicator
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) {
+                    chatMessages.removeChild(typingIndicator);
+                }
+
+                if (!response.ok) {
+                    throw new Error(`Server returned code ${response.status}`);
+                }
+
+                const result = await response.json();
+                const answer = result.answer || "Sorry, I couldn't generate an answer.";
+
+                // Check if connection error occurred (so we highlight it nicely)
+                const isConnectionError = answer.includes('[Connection Error]');
+                const bubbleClass = isConnectionError ? 'chat-bubble assistant system-error' : 'chat-bubble assistant';
+
+                // Append Assistant Bubble
+                const assistantWrapper = document.createElement('div');
+                assistantWrapper.className = 'chat-bubble-wrapper assistant animate-fade-in';
+                assistantWrapper.innerHTML = `<div class="${bubbleClass}">${formatMarkdown(answer)}</div>`;
+                chatMessages.appendChild(assistantWrapper);
+
+                // Add to history
+                chatHistory.push({ role: 'user', content: question });
+                chatHistory.push({ role: 'assistant', content: answer });
+
+                // Keep history size reasonable (last 10 messages)
+                if (chatHistory.length > 20) {
+                    chatHistory = chatHistory.slice(chatHistory.length - 20);
+                }
+
+            } catch (error) {
+                // Remove Typing Indicator if not already removed
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) {
+                    chatMessages.removeChild(typingIndicator);
+                }
+
+                // Append System Error Bubble
+                const errorWrapper = document.createElement('div');
+                errorWrapper.className = 'chat-bubble-wrapper assistant animate-fade-in';
+                errorWrapper.innerHTML = `
+                    <div class="chat-bubble assistant system-error">
+                        <strong>[System Error]</strong> Failed to send request: ${error.message}
+                    </div>
+                `;
+                chatMessages.appendChild(errorWrapper);
+            } finally {
+                // Re-enable input and button
+                inputField.disabled = false;
+                document.getElementById('sendBtn').disabled = false;
+                inputField.focus();
+                scrollToBottom();
+            }
+        }
+    </script>
+}

@@ -1,0 +1,93 @@
+@model ExpenseTracker.Models.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Login";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Spendly</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Syne:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #EEF1F8;
+            margin: 0;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(91, 110, 245, 0.1);
+        }
+        .login-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #5B6EF5;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-logo i {
+            background: #5B6EF5;
+            color: white;
+            padding: 10px;
+            border-radius: 12px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body class="animate-fade-in">
+    <div class="login-card">
+        <div class="login-logo">
+            <i class="fa-solid fa-bolt-lightning"></i>
+            <span>Spendly</span>
+        </div>
+        
+        <h3 class="text-center mb-2">Welcome Back</h3>
+        <p class="text-center text-muted small mb-4">Please enter your details to sign in.</p>
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+            
+            <div class="mb-3">
+                <label asp-for="Email" class="nav-label p-0 mb-1">Email Address</label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="admin@spendly.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="nav-label p-0 mb-1">Password</label>
+                <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label small text-secondary">Remember me</label>
+                </div>
+                <a href="#" class="small text-primary text-decoration-none fw-600">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-3 fs-6">Sign In</button>
+        </form>
+
+        <div class="mt-4 text-center">
+            <p class="small text-muted">Don't have an account? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="text-primary fw-600 text-decoration-none">Sign up for free</a></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+@model ExpenseTracker.Models.DashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard";
+    var diff = Model.ThisMonthTotal - Model.LastMonthTotal;
+    var percentageChange = Model.LastMonthTotal > 0 ? (diff / Model.LastMonthTotal * 100) : 0;
+}
+
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-0">Overview</h1>
+            <p class="text-muted">Monitor your spending habits with a professional touch.</p>
+        </div>
+        <div>
+            <span class="text-muted me-2"><i class="fa-regular fa-calendar me-1"></i> @DateTime.Now.ToString("MMMM yyyy")</span>
+        </div>
+    </div>
+
+    <!-- Stat Grid -->
+    <div class="stat-grid">
+        <div class="stat-card purple">
+            <p class="stat-label">This Month</p>
+            <h2 class="stat-value">₹@Model.ThisMonthTotal.ToString("N2")</h2>
+            <div class="d-flex align-items-center mt-2">
+                <span class="@(diff > 0 ? "text-danger" : "text-success") fw-bold small">
+                    <i class="fa-solid @(diff > 0 ? "fa-arrow-up" : "fa-arrow-down") me-1"></i>
+                    @Math.Abs(percentageChange).ToString("N1")%
+                </span>
+                <span class="text-muted small ms-2">vs last month</span>
+            </div>
+        </div>
+        <div class="stat-card green">
+            <p class="stat-label">Total Spent</p>
+            <h2 class="stat-value">₹@Model.TotalSpent.ToString("N2")</h2>
+            <span class="text-muted small">Lifetime history</span>
+        </div>
+        <div class="stat-card yellow">
+            <p class="stat-label">Avg. Expense</p>
+            <h2 class="stat-value">₹@Model.AvgExpense.ToString("N2")</h2>
+            <span class="text-muted small">Per transaction</span>
+        </div>
+        <div class="stat-card red">
+            <p class="stat-label">Transactions</p>
+            <h2 class="stat-value">@Model.RecentExpenses.Count</h2>
+            <span class="text-muted small">Recent entries</span>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <h5 class="card-title mb-4">Spending Trend</h5>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <h5 class="card-title mb-4">Categories</h5>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Expenses -->
+    <div class="card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="card-title mb-0">Recent Activity</h5>
+            <a asp-controller="Expenses" asp-action="Index" class="btn btn-ghost">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Transaction</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.RecentExpenses)
+                    {
+                        <tr>
+                            <td>
+                                <div class="amount-text">@item.Title</div>
+                                <div class="text-muted small">@item.Note</div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="cat-icon me-2 @ExpenseTracker.Models.Categories.GetClass(item.Category)">
+                                        <i class="fa-solid @ExpenseTracker.Models.Categories.GetIcon(item.Category)"></i>
+                                    </div>
+                                    <span class="small fw-600">@item.Category</span>
+                                </div>
+                            </td>
+                            <td class="text-secondary small">@item.Date.ToString("MMM dd, yyyy")</td>
+                            <td class="amount-text text-end">₹@item.Amount.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const trendData = @Html.Raw(JsonSerializer.Serialize(Model.Last6MonthsTrend));
+        const categoryData = @Html.Raw(JsonSerializer.Serialize(Model.CategoryBreakdown));
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initDashboardCharts(trendData, categoryData);
+        });
+    </script>
+}

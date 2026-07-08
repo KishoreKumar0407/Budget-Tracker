@@ -1,0 +1,104 @@
+@model ExpenseTracker.Models.ReportViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-0">Analytics @Model.Year</h1>
+            <p class="text-muted">In-depth insights into your annual spending.</p>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-ghost dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                Year: @Model.Year
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="?year=@(DateTime.Now.Year)">@(DateTime.Now.Year)</a></li>
+                <li><a class="dropdown-item" href="?year=@(DateTime.Now.Year - 1)">@(DateTime.Now.Year - 1)</a></li>
+                <li><a class="dropdown-item" href="?year=@(DateTime.Now.Year - 2)">@(DateTime.Now.Year - 2)</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <h5 class="card-title mb-4">Monthly Overview</h5>
+        <div style="height: 350px;">
+            <canvas id="monthlyReportChart"></canvas>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <h5 class="card-title mb-4">Category Distribution</h5>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-end">Share</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cat in Model.CategoryBreakdown)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="cat-icon me-2 @ExpenseTracker.Models.Categories.GetClass(cat.Category)">
+                                                <i class="fa-solid @ExpenseTracker.Models.Categories.GetIcon(cat.Category)"></i>
+                                            </div>
+                                            <span class="small fw-600">@cat.Category</span>
+                                        </div>
+                                    </td>
+                                    <td class="amount-text text-end">₹@cat.Total.ToString("N2")</td>
+                                    <td class="text-end" style="min-width: 120px;">
+                                        <div class="d-flex align-items-center justify-content-end gap-2">
+                                            <div class="progress flex-grow-1" style="max-width: 60px;">
+                                                <div class="progress-bar @ExpenseTracker.Models.Categories.GetClass(cat.Category)" style="width: @(cat.Percentage)%; background-color: currentColor !important;"></div>
+                                            </div>
+                                            <span class="small text-secondary">@cat.Percentage.ToString("N0")%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <h5 class="card-title mb-4">Insights</h5>
+                <div class="p-3 mb-3 rounded-3" style="background: var(--accent-soft); border: 1px solid var(--accent-glow);">
+                    <h6 class="text-primary mb-2"><i class="fa-solid fa-star me-2"></i> Peak Spending</h6>
+                    @if (Model.CategoryBreakdown.Any())
+                    {
+                        <p class="mb-0 text-secondary">Your highest expenditure is in <strong>@Model.CategoryBreakdown.First().Category</strong>, accounting for <strong>@Model.CategoryBreakdown.First().Percentage.ToString("N1")%</strong> of the total.</p>
+                    }
+                </div>
+                
+                <div class="p-3 rounded-3" style="background: #F8FAFC; border: 1px solid var(--border-default);">
+                    <h6 class="text-secondary mb-2"><i class="fa-solid fa-calculator me-2"></i> Average Burn</h6>
+                    @{
+                        var avg = Model.MonthlyData.Where(m => m.Total > 0).Any() ? Model.MonthlyData.Where(m => m.Total > 0).Average(m => m.Total) : 0;
+                    }
+                    <p class="mb-0 text-secondary">Across active months, you have an average burn rate of <strong>₹@avg.ToString("N2")</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const monthlyData = @Html.Raw(JsonSerializer.Serialize(Model.MonthlyData));
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initReportCharts(monthlyData);
+        });
+    </script>
+}
